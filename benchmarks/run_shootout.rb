@@ -167,7 +167,8 @@ def run_oha(args, expected_statuses: %w[200 204])
   pcts = data.fetch("latencyPercentiles", {})
   status_dist = data.fetch("statusCodeDistribution", {})
   error_dist = data.fetch("errorDistribution", {})
-  if status_dist.empty? || !error_dist.empty? || status_dist.keys.any? { |k| !expected_statuses.include?(k.to_s) }
+  real_errors = error_dist.reject { |k, _| k.to_s.include?("aborted due to deadline") }
+  if status_dist.empty? || !real_errors.empty? || status_dist.keys.any? { |k| !expected_statuses.include?(k.to_s) }
     raise "oha returned unexpected statuses/errors (#{cmd.join(" ")}): statuses=#{status_dist.inspect}, errors=#{error_dist.inspect}"
   end
   {
