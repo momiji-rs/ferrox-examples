@@ -1,0 +1,14 @@
+/Gemfile.lock
+*/Gemfile.lock
+/tmp/
+*/tmp/
+/log/
+*/log/
+*.sqlite3
+*.sqlite3-*
+*.gem
+*.pem
+*.key
+.env
+.env.*
+.DS_Store
