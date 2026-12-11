@@ -199,12 +199,12 @@ module AiSseGateway
       method = env["REQUEST_METHOD"] || "GET"
 
       if method == "OPTIONS" && path.start_with?("/v1/")
-        return [204, EMPTY_HEADERS, []]
+        return [204, EMPTY_HEADERS.dup, []]
       end
 
       case path
       when "/"
-        [200, HTML_HEADERS, [DASHBOARD_HTML]]
+        [200, HTML_HEADERS.dup, [DASHBOARD_HTML]]
       when "/health"
         payload = JSON.generate(
           status: "ok",
@@ -216,29 +216,29 @@ module AiSseGateway
           protocol: env["SERVER_PROTOCOL"],
           pid: Process.pid
         )
-        [200, JSON_HEADERS, [payload]]
+        [200, JSON_HEADERS.dup, [payload]]
       when "/v1/chat/stream"
         query = env["QUERY_STRING"].to_s
         tokens = extract_int_param(query, "tokens", 20, 1..500)
         delay_ms = extract_int_param(query, "delay_ms", 25, 0..1000)
-        [200, SSE_HEADERS, SseStreamBody.new(tokens: tokens, delay_ms: delay_ms)]
+        [200, SSE_HEADERS.dup, SseStreamBody.new(tokens: tokens, delay_ms: delay_ms)]
       when "/v1/compute"
         query = env["QUERY_STRING"].to_s
         work = extract_int_param(query, "work", 150, 1..10_000)
         digest = run_cpu_work(work)
-        [200, JSON_HEADERS, [JSON.generate(work: work, digest: digest)]]
+        [200, JSON_HEADERS.dup, [JSON.generate(work: work, digest: digest)]]
       when "/v1/cache/hot"
         json = @cache.fetch("hot", expires_in: 3600, raw: true) { MODEL_CATALOG_JSON }
-        [200, JSON_HEADERS, [json]]
+        [200, JSON_HEADERS.dup, [json]]
       else
         if path.start_with?("/v1/cache/")
           key = path.delete_prefix("/v1/cache/")
           json = @cache.fetch(key, expires_in: 300, raw: true) do
             JSON.generate(key: key, generated_at: Process.clock_gettime(Process::CLOCK_MONOTONIC), cache: @cache_name)
           end
-          [200, JSON_HEADERS, [json]]
+          [200, JSON_HEADERS.dup, [json]]
         else
-          [404, JSON_HEADERS, ['{"error":"not_found"}']]
+          [404, JSON_HEADERS.dup, ['{"error":"not_found"}']]
         end
       end
     end

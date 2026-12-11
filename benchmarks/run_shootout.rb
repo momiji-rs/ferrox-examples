@@ -157,7 +157,7 @@ def spawn_server(spec, port, tls_cert: nil, tls_key: nil)
   [pid, ready_ms]
 end
 
-def run_oha(args)
+def run_oha(args, expected_statuses: %w[200 204])
   cmd = [OHA_BIN, "--no-tui", "--output-format", "json", *args]
   out, err, status = Open3.capture3(*cmd)
   raise "oha failed (#{cmd.join(" ")}): #{err}\n#{out}" unless status.success?
@@ -166,6 +166,10 @@ def run_oha(args)
   summary = data.fetch("summary", {})
   pcts = data.fetch("latencyPercentiles", {})
   status_dist = data.fetch("statusCodeDistribution", {})
+  error_dist = data.fetch("errorDistribution", {})
+  if status_dist.empty? || !error_dist.empty? || status_dist.keys.any? { |k| !expected_statuses.include?(k.to_s) }
+    raise "oha returned unexpected statuses/errors (#{cmd.join(" ")}): statuses=#{status_dist.inspect}, errors=#{error_dist.inspect}"
+  end
   {
     req_per_sec: summary.fetch("requestsPerSec", 0.0).to_f.round(1),
     p50_ms: (pcts.fetch("p50", 0.0).to_f * 1000.0).round(2),
@@ -251,10 +255,10 @@ SERVERS.each do |spec|
   run_oha(["-z", "2s", "-c", "16", "#{base_url}/v1/cache/hot"])
 
   compute = run_oha(["-z", "10s", "-c", "64", "#{base_url}/v1/compute?work=150"])
-  puts "  [A] Parallel CPU (/v1/compute): #{compute[:req_per_sec]} req/s | p50=#{compute[:p50_ms]}ms p99=#{compute[:p99_ms]}ms"
+  puts "  [A] Parallel CPU (/v1/compute): #{compute[:req_per_sec]} req/s | p50=#{compute[:p50_ms]}ms p99=#{compute[:p99_ms]}ms | statuses=#{compute[:statuses]}"
 
   cache = run_oha(["-z", "10s", "-c", "64", "#{base_url}/v1/cache/hot"])
-  puts "  [B] Shared Cache (/v1/cache/hot): #{cache[:req_per_sec]} req/s | p50=#{cache[:p50_ms]}ms p99=#{cache[:p99_ms]}ms"
+  puts "  [B] Shared Cache (/v1/cache/hot): #{cache[:req_per_sec]} req/s | p50=#{cache[:p50_ms]}ms p99=#{cache[:p99_ms]}ms | statuses=#{cache[:statuses]}"
 
   cors = run_oha([
     "-z", "10s", "-c", "64", "-m", "OPTIONS",
