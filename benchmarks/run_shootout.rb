@@ -14,8 +14,8 @@ SSE_BENCH = File.join(ROOT_DIR, "benchmarks", "sse_bench.rb")
 OUT_JSON = ENV.fetch("OUT_JSON", File.join(ROOT_DIR, "benchmarks", "results.json"))
 
 RUBY_BIN = RbConfig.ruby
-FERROX_BIN = ENV.fetch("FERROX_BIN", File.join(File.dirname(RUBY_BIN), "ferrox"))
-PUMA_BIN = ENV.fetch("PUMA_BIN", File.join(File.dirname(RUBY_BIN), "puma"))
+FERROX_BIN = ENV.fetch("FERROX_BIN", File.join(Gem.bindir, "ferrox"))
+PUMA_BIN = ENV.fetch("PUMA_BIN", File.join(Gem.bindir, "puma"))
 OHA_BIN = ENV.fetch("OHA_BIN", "oha")
 
 def free_port
