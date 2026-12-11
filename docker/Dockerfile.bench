@@ -1,0 +1,21 @@
+FROM ruby:4.0-slim
+
+ARG FERROX_GEM_URL="https://github.com/momiji-rs/ferrox/releases/download/v0.2.0/ferrox-0.2.0-x86_64-linux.gem"
+ARG OHA_URL="https://github.com/hatoo/oha/releases/latest/download/oha-linux-amd64"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl openssl \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL "${OHA_URL}" -o /usr/local/bin/oha \
+    && chmod +x /usr/local/bin/oha
+
+# Install precompiled ferrox native gem without gcc/make/rustc!
+RUN curl -fsSL "${FERROX_GEM_URL}" -o /tmp/ferrox.gem \
+    && gem install --local /tmp/ferrox.gem --no-document \
+    && rm -f /tmp/ferrox.gem
+
+# Install Rack 3 + Puma + rack-cors for side-by-side shootouts
+RUN gem install --no-document rack:3.1.18 puma:6.5.0 rack-cors:2.0.2
+
+WORKDIR /app
+COPY . /app
