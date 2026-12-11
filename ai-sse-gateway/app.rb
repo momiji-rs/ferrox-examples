@@ -84,13 +84,14 @@ module AiSseGateway
     }.freeze
     EMPTY_HEADERS = {}.freeze
 
-    DASHBOARD_HTML = <<~HTML.freeze
+    DASHBOARD_HTML = <<~'HTML'.freeze
       <!doctype html>
       <html lang="en">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>Ferrox AI SSE Gateway</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
         <style>
           :root { color-scheme: dark; --bg: #0b0f17; --card: #131a26; --border: #243044; --text: #e6edf7; --muted: #93a4bd; --accent: #f97316; --ok: #22c55e; }
           * { box-sizing: border-box; }
