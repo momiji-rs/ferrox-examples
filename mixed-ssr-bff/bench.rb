@@ -23,9 +23,15 @@ WORKERS = Integer(ENV.fetch("WORKERS", "8"))
 SERVERS = [
   {
     id: "ferrox_fiber",
-    name: "Ferrox 0.2 :ractor (8w, fiber)",
+    name: "Ferrox :ractor (8w, fiber)",
     env: {},
-    cmd: [RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "ractor", PORT.to_s, WORKERS.to_s, "fiber"]
+    cmd: [RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "ractor", PORT.to_s, WORKERS.to_s, "fiber", "1"]
+  },
+  {
+    id: "ferrox_hybrid",
+    name: "Ferrox hybrid (8p x 1w, fiber)",
+    env: {},
+    cmd: [RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "threaded", PORT.to_s, "1", "fiber", WORKERS.to_s]
   },
   {
     id: "kino_8x1",

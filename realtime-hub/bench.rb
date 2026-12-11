@@ -29,9 +29,15 @@ WORKERS = Integer(ENV.fetch("WORKERS", "8"))
 SERVERS = [
   {
     id: "ferrox",
-    name: "Ferrox 0.2 :ractor (8w)",
+    name: "Ferrox :ractor (8w)",
     env: {},
-    cmd: [RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "ractor", PORT.to_s, WORKERS.to_s, "direct"]
+    cmd: [RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "ractor", PORT.to_s, WORKERS.to_s, "direct", "1"]
+  },
+  {
+    id: "ferrox_hybrid",
+    name: "Ferrox hybrid (8p x 1w)",
+    env: {},
+    cmd: [RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "threaded", PORT.to_s, "1", "direct", WORKERS.to_s]
   },
   {
     id: "kino",
@@ -193,7 +199,7 @@ end
 
 h2_port = free_port
 wait_for_port_free(h2_port)
-h2_pid = Process.spawn({}, RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "ractor", h2_port.to_s, WORKERS.to_s, "direct", cert, key, chdir: DIR, out: "/tmp/realtime_hub_h2.log", err: "/tmp/realtime_hub_h2.log")
+h2_pid = Process.spawn({}, RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "ractor", h2_port.to_s, WORKERS.to_s, "direct", "1", cert, key, chdir: DIR, out: "/tmp/realtime_hub_h2.log", err: "/tmp/realtime_hub_h2.log")
 begin
   wait_for_ready(h2_port, use_tls: true)
   hdr_out, status = Open3.capture2("curl", "-sk", "--http2", "-i", "https://127.0.0.1:#{h2_port}/health")

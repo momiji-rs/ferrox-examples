@@ -45,17 +45,18 @@ Full methodology and raw metrics in [**`benchmarks/RESULTS_HETZNER_CCX33.md`**](
 
 ---
 
-## Local 3-Way Shootout Highlights (`Ferrox 0.2.0` vs `Kino 0.8.0` vs `Puma 8.2.0`)
+## Local 3-Way Shootout Highlights (`Ferrox` vs `Kino 0.8.0` vs `Puma 8.2.0`)
 
 Apple Silicon (macOS), Ruby `4.0.10 +YJIT` (`wrk -t8 -c64 -d5s`). Full tables in [**`benchmarks/RESULTS_LOCAL_MAC.md`**](benchmarks/RESULTS_LOCAL_MAC.md):
 
-| App & Workload | `Ferrox 0.2 :ractor` | `Kino 0.8 :ractor` | `Puma 8.2 cluster` |
+| App & Workload | Ferrox Best (`:ractor` / `hybrid`) | `Kino 0.8 :ractor` | `Puma 8.2 cluster` |
 |---|---:|---:|---:|
-| **`rails-saas-catalog`**: Cached Rails API (`/api/products/featured`) | **8,087.2 req/s** (`131.6 MB`) | 1,453.0 req/s (`92.7 MB`, no shared store) | 14,879.9 req/s (`563.2 MB`) |
-| **`rails-saas-catalog`**: Live SQLite query (`/api/products`, `:null_store`) | **2,417.0 req/s** (`p99 34.7ms`) | 1,199.4 req/s (`p99 196.7ms`) | 7,234.9 req/s (`p99 88.6ms`) |
-| **`mixed-ssr-bff`**: 20 ms Upstream Async I/O (`/bff/dashboard`) | **2,824.4 req/s** (`42.8 MB`, `fiber`) | 355.7 req/s (`8x1`) · 2,670.7 (`8x8`, `96.5 MB`) | 1,530.8 req/s (`8x8`, `256.6 MB`) |
-| **`realtime-hub`**: 256 KB Static Asset (`sendfile(2)`) | **17,973.4 req/s · 4.39 GB/s** (`30.4 MB`) | 5,782.3 req/s · 1.41 GB/s (`232.8 MB`) | 14,082.6 req/s · 3.44 GB/s (`1,204.1 MB`) |
-| **`realtime-hub`**: 32 Concurrent WebSockets (`rack.hijack` echo) | **13,763.1 msg/s** (`p50 0.64ms`) | 5,511.4 msg/s (`p50 1.87ms`) | 26,090.5 msg/s (`1,204.1 MB`) |
+| **`rails-saas-catalog`**: Rails `/health` | **53,345.8 req/s** (`8p×1w`) | 15,524.7 req/s (`8x1`) | 35,227.5 req/s (`8w×5t`) |
+| **`rails-saas-catalog`**: Live SQLite (`/api/products`) | **19,579.3 req/s** (`p99 9.4ms`) | 2,578.8 req/s (`p99 33.4ms`) | 16,222.0 req/s (`p99 10.7ms`) |
+| **`rails-saas-catalog`**: Cached Rails API (`/featured`) | **40,130.7 req/s** (`13.7k @ 149MB` `:ractor`) | 2,787.3 req/s (`161.4 MB`) | 26,093.3 req/s (`634.1 MB`) |
+| **`rails-hello`**: `/`, `/posts`, `/posts/cached` | **45,124 / 20,314 / 40,726** (`571 MB`) | 4,867 / 1,164 / 2,303 | 24,417 / 12,134 / 12,845 (`928 MB`) |
+| **`mixed-ssr-bff`**: `/api/fast` · `/ssr/article` · `/bff/dashboard` | **136.6k · 63.5k · 2,887** (`47.5 MB` `:ractor`) | 119.4k · 36.2k · 2,657 (`8x8`) | 75.6k · 49.0k · 2,304 (`298 MB`) |
+| **`realtime-hub`**: 256 KB `sendfile` · 32 WebSockets (`/ws`) | **18,451 (4.51 GB/s) · 17,505 msg/s** | 6,261 · 14,014 msg/s (`271 MB`) | 14,105 · 16,199 msg/s (`1,137 MB`) |
 
 ---
 

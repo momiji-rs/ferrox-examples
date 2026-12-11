@@ -22,6 +22,12 @@ COMMON_ENV = {
 
 SERVERS = [
   {
+    id: "ferrox_hybrid",
+    name: "Ferrox hybrid (8p x 1w) + CacheStore",
+    env: COMMON_ENV.merge("RAILS_RACTOR" => "0", "FERROX_CACHE" => "1"),
+    cmd: [BUNDLE_BIN, "exec", RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "threaded", PORT.to_s, "1", "fiber", WORKERS.to_s]
+  },
+  {
     name: "Ferrox :ractor (8, direct)",
     env: COMMON_ENV,
     cmd: [BUNDLE_BIN, "exec", RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "ractor", PORT.to_s, WORKERS.to_s, "direct"]
@@ -40,16 +46,6 @@ SERVERS = [
     name: "Kino 0.8 :ractor (8x1)",
     env: COMMON_ENV,
     cmd: [BUNDLE_BIN, "exec", RUBY_BIN, "--yjit", File.join(DIR, "run_kino.rb"), "ractor", PORT.to_s, WORKERS.to_s]
-  },
-  {
-    name: "Ferrox :threaded (8)",
-    env: COMMON_ENV.merge("RAILS_RACTOR" => "0"),
-    cmd: [BUNDLE_BIN, "exec", RUBY_BIN, "--yjit", File.join(DIR, "run_ferrox.rb"), "threaded", PORT.to_s, WORKERS.to_s, "direct"]
-  },
-  {
-    name: "Kino 0.8 :threaded (8x5)",
-    env: COMMON_ENV.merge("RAILS_RACTOR" => "0"),
-    cmd: [BUNDLE_BIN, "exec", RUBY_BIN, "--yjit", File.join(DIR, "run_kino.rb"), "threaded", PORT.to_s, WORKERS.to_s]
   },
   {
     name: "Puma 8.2 cluster (8x5)",
@@ -126,8 +122,8 @@ def measure_tree_rss_mb(root_pid)
 end
 
 def run_wrk(url)
-  IO.popen(["wrk", "-t", "8", "-c", "64", "-d", "1s", url], &:read)
-  out = IO.popen(["wrk", "-t", "8", "-c", "64", "-d", "5s", "--latency", url], &:read)
+  IO.popen(["wrk", "-t", "8", "-c", "64", "-d", "1s", "--timeout", "10s", url], &:read)
+  out = IO.popen(["wrk", "-t", "8", "-c", "64", "-d", "5s", "--timeout", "10s", "--latency", url], &:read)
   req_sec = out[/Requests\/sec:\s+([\d.]+)/, 1]&.to_f || 0.0
   p99 = out[/99%\s+([\d.]+\w+)/, 1] || "-"
   non_2xx = out[/Non-2xx or 3xx responses:\s+(\d+)/, 1].to_i
