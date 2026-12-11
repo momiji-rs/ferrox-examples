@@ -4,6 +4,10 @@
 */tmp/
 /log/
 */log/
+*.log
+**/storage/*.sqlite3*
+realtime-hub/public/*.bin
+results_*.json
 *.sqlite3
 *.sqlite3-*
 *.gem
