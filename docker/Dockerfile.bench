@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install precompiled ferrox native gem without gcc/make/rustc!
 RUN curl -fsSL "${FERROX_GEM_URL}" -o /tmp/ferrox.gem \
-    && gem install --local /tmp/ferrox.gem --no-document \
+    && gem install /tmp/ferrox.gem --no-document \
     && rm -f /tmp/ferrox.gem
 
 # Install Rack 3 + Puma + rack-cors for side-by-side shootouts
